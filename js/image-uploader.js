@@ -1,6 +1,6 @@
 class ImageUploader {
     constructor() {
-        this.workerUrl = 'https://rsdld.filegear-sg.me';
+        this.workerUrl = 'https://hexo.us.ci';
         this.lastSuccessMessage = ''; 
         this.init();
     }
