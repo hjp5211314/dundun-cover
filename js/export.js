@@ -1,5 +1,7 @@
 
 
+import { generateFilename } from './utils/filename.js';
+
 class ExportManager {
     constructor() {
         this.isExporting = false;
@@ -62,20 +64,8 @@ class ExportManager {
             finalCanvas.toBlob((blob) => {
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                
-                const now = new Date();
-                const year = now.getFullYear();
-                const month = String(now.getMonth() + 1).padStart(2, '0');
-                const day = String(now.getDate()).padStart(2, '0');
-                const dateStr = `${year}${month}${day}`;
-                
-                const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-                let randomStr = '';
-                for (let i = 0; i < 5; i++) {
-                    randomStr += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
-                
-                link.download = `rsdld-cover-${dateStr}-${randomStr}.${extension}`;
+
+                link.download = generateFilename(extension);
                 link.href = url;
                 link.click();
                 

@@ -1,3 +1,5 @@
+import { generateFilename } from './utils/filename.js';
+
 class ImageUploader {
     constructor() {
         this.workerUrl = 'https://hexo.us.ci';
@@ -61,20 +63,8 @@ class ImageUploader {
             const format = document.getElementById('exportFormat')?.value || 'webp';
             const mimeType = format === 'jpg' ? 'image/jpeg' : `image/${format}`;
             const quality = format === 'jpg' ? 0.95 : format === 'webp' ? 0.9 : 1;
-            
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const dateStr = `${year}${month}${day}`;
-            
-            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-            let randomStr = '';
-            for (let i = 0; i < 5; i++) {
-                randomStr += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            
-            const filename = `rsdld-cover-${dateStr}-${randomStr}.${format}`;
+
+            const filename = generateFilename(format);
             
             const blob = await new Promise((resolve, reject) => {
                 renderCanvas.toBlob((blob) => {

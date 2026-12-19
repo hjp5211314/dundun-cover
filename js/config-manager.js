@@ -1,4 +1,85 @@
 
+// 配置字段映射表：[JSON路径, 控件id, 触发事件类型]
+// collectConfig（导出）与 applyConfig（导入）共用此表
+// 新增控件只需在此加一行，导出/导入两侧同时生效
+const FIELD_MAP = [
+    // 尺寸（应用顺序：先自定义宽高，再切换尺寸档位）
+    ['size.customWidth', 'customWidth'],
+    ['size.customHeight', 'customHeight'],
+    ['size.exportSize', 'exportSize', 'change'],
+
+    // 图标
+    ['icon.showCard', 'showCard', 'change'],
+    ['icon.iconShape', 'cardShape', 'change'],
+    ['icon.cardSize', 'iconSize'],
+    ['icon.iconScale', 'imageScale'],
+    ['icon.cardRadius', 'iconRadius'],
+    ['icon.cardOpacity', 'glassOpacity'],
+    ['icon.cardRotation', 'cardRotation'],
+    ['icon.iconRotation', 'iconRotation'],
+    ['icon.iconFollowCard', 'iconFollowCard'],
+    ['icon.iconPositionX', 'iconPositionX'],
+    ['icon.iconPositionY', 'iconPositionY'],
+
+    // 背景（bgType 放最后应用，等参数就绪后再触发控件显隐重算）
+    ['background.bgColor1', 'bgColor1'],
+    ['background.bgColor2', 'bgColor2'],
+    ['background.gradientAngle', 'gradientAngle'],
+    ['background.meshScale', 'meshScale'],
+    ['background.dotScale', 'dotScale'],
+    ['background.waveCount', 'waveCount'],
+    ['background.grainAmount', 'grainAmount'],
+    ['background.popCount', 'popCount'],
+    ['background.hexScale', 'hexScale'],
+    ['background.peaksCount', 'peaksCount'],
+    ['background.topoScale', 'topoScale'],
+    ['background.paperCount', 'paperCount'],
+    ['background.auroraScale', 'auroraScale'],
+    ['background.highlightPosition', 'highlightPosition'],
+    ['background.highlightWidth', 'highlightWidth'],
+    ['background.bgImageScale', 'bgImageScale'],
+    ['background.bgImageX', 'bgImageX'],
+    ['background.bgImageY', 'bgImageY'],
+    ['background.bgImageBlur', 'bgImageBlur'],
+    ['background.edgeGlowColor', 'edgeGlowColor'],
+    ['background.edgeGlow', 'edgeGlow'],
+    ['background.edgeGlowSize', 'edgeGlowSize'],
+    ['background.bgType', 'bgType', 'change'],
+
+    // 文字（fontWeight 来自按钮，单独处理）
+    ['text.fontFamily', 'fontFamily', 'change'],
+    ['text.textColor', 'textColor'],
+    ['text.fontSize', 'fontSize'],
+    ['text.letterSpacing', 'letterSpacing'],
+    ['text.textStroke', 'textStroke'],
+    ['text.strokeColor', 'strokeColor'],
+    ['text.strokeOpacity', 'strokeOpacity'],
+    ['text.textShadow', 'textShadow'],
+    ['text.shadowColor', 'shadowColor'],
+    ['text.shadowOpacity', 'shadowOpacity'],
+    ['text.textPosition', 'textPosition'],
+
+    // 特效
+    ['effects.glow', 'glow'],
+    ['effects.insetDepth', 'insetDepth']
+];
+
+// 按 'a.b.c' 路径读取嵌套对象的值
+const getPath = (obj, path) =>
+    path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
+
+// 按 'a.b.c' 路径写入嵌套对象的值
+const setPath = (obj, path, value) => {
+    const keys = path.split('.');
+    const last = keys.pop();
+    let cur = obj;
+    keys.forEach(k => {
+        if (cur[k] == null) cur[k] = {};
+        cur = cur[k];
+    });
+    cur[last] = value;
+};
+
 export class ConfigManager {
     constructor() {
         this.init();
@@ -27,78 +108,14 @@ export class ConfigManager {
             return el.value;
         };
 
-        config.size = {
-            exportSize: getValue('exportSize'),
-            customWidth: getValue('customWidth'),
-            customHeight: getValue('customHeight')
-        };
+        FIELD_MAP.forEach(([path, id]) => {
+            setPath(config, path, getValue(id));
+        });
 
-        config.icon = {
-            showCard: getValue('showCard'),
-            iconShape: getValue('cardShape'),
-            cardSize: getValue('iconSize'),
-            iconScale: getValue('imageScale'),
-            cardRadius: getValue('iconRadius'),
-            cardOpacity: getValue('glassOpacity'),
-            cardRotation: getValue('cardRotation'),
-            iconRotation: getValue('iconRotation'),
-            iconFollowCard: getValue('iconFollowCard'),
-            iconPositionX: getValue('iconPositionX'),
-            iconPositionY: getValue('iconPositionY')
-        };
-
-        const bgType = getValue('bgType');
-        config.background = {
-            bgType: bgType,
-            bgColor1: getValue('bgColor1'),
-            bgColor2: getValue('bgColor2'),
-            gradientAngle: getValue('gradientAngle'),
-            
-            meshScale: getValue('meshScale'),
-            dotScale: getValue('dotScale'),
-            waveCount: getValue('waveCount'),
-            grainAmount: getValue('grainAmount'),
-            
-            popCount: getValue('popCount'),
-            hexScale: getValue('hexScale'),
-            peaksCount: getValue('peaksCount'),
-            topoScale: getValue('topoScale'),
-            paperCount: getValue('paperCount'),
-            auroraScale: getValue('auroraScale'),
-            
-            highlightPosition: getValue('highlightPosition'),
-            highlightWidth: getValue('highlightWidth'),
-            
-            bgImageScale: getValue('bgImageScale'),
-            bgImageX: getValue('bgImageX'),
-            bgImageY: getValue('bgImageY'),
-            bgImageBlur: getValue('bgImageBlur'),
-            
-            edgeGlowColor: getValue('edgeGlowColor'),
-            edgeGlow: getValue('edgeGlow'),
-            edgeGlowSize: getValue('edgeGlowSize')
-        };
-
+        // 特殊：字重来自按钮的 data-weight 属性
         const fontWeightBtn = document.getElementById('fontWeightToggle');
-        config.text = {
-            fontFamily: getValue('fontFamily'),
-            textColor: getValue('textColor'),
-            fontSize: getValue('fontSize'),
-            letterSpacing: getValue('letterSpacing'), 
-            textStroke: getValue('textStroke'),
-            strokeColor: getValue('strokeColor'),
-            strokeOpacity: getValue('strokeOpacity'),
-            textShadow: getValue('textShadow'),
-            shadowColor: getValue('shadowColor'),
-            shadowOpacity: getValue('shadowOpacity'),
-            textPosition: getValue('textPosition'),
-            fontWeight: fontWeightBtn ? fontWeightBtn.getAttribute('data-weight') : '400'
-        };
-        
-        config.effects = {
-            glow: getValue('glow'),
-            insetDepth: getValue('insetDepth')
-        };
+        setPath(config, 'text.fontWeight',
+            fontWeightBtn ? fontWeightBtn.getAttribute('data-weight') : '400');
 
         return config;
     }
@@ -153,7 +170,7 @@ export class ConfigManager {
         const applyValue = (id, value, eventType = 'input') => {
             const el = document.getElementById(id);
             if (!el || value === null || value === undefined) return;
-            
+
             if (el.type === 'checkbox') {
                 el.checked = value;
                 el.dispatchEvent(new Event('change'));
@@ -166,91 +183,31 @@ export class ConfigManager {
             }
         };
 
-        if (config.size) {
-            applyValue('customWidth', config.size.customWidth);
-            applyValue('customHeight', config.size.customHeight);
-            applyValue('exportSize', config.size.exportSize, 'change');
-        }
+        // 表驱动：只应用配置中存在的分组（保持与旧版 if(config.xxx) 相同行为）
+        FIELD_MAP.forEach(([path, id, eventType]) => {
+            const group = path.split('.')[0];
+            if (config[group]) {
+                applyValue(id, getPath(config, path), eventType);
+            }
+        });
 
+        // 特殊：同步/独立旋转模式按钮
         if (config.icon) {
-            applyValue('showCard', config.icon.showCard, 'change');
-            applyValue('cardShape', config.icon.iconShape, 'change');
-            applyValue('iconSize', config.icon.cardSize);
-            applyValue('imageScale', config.icon.iconScale);
-            applyValue('iconRadius', config.icon.cardRadius);
-            applyValue('glassOpacity', config.icon.cardOpacity);
-            applyValue('cardRotation', config.icon.cardRotation);
-            applyValue('iconRotation', config.icon.iconRotation);
-            applyValue('iconFollowCard', config.icon.iconFollowCard);
-            applyValue('iconPositionX', config.icon.iconPositionX);
-            applyValue('iconPositionY', config.icon.iconPositionY);
-            
             const syncBtn = document.getElementById('rotateModeSync');
             const indBtn = document.getElementById('rotateModeInd');
             if (config.icon.iconFollowCard && syncBtn) syncBtn.click();
             else if (!config.icon.iconFollowCard && indBtn) indBtn.click();
         }
 
-        if (config.background) {
-            let type = config.background.bgType;
-            applyValue('bgColor1', config.background.bgColor1); 
-            applyValue('bgColor2', config.background.bgColor2); 
-            applyValue('gradientAngle', config.background.gradientAngle);
-            
-            applyValue('meshScale', config.background.meshScale);
-            applyValue('dotScale', config.background.dotScale);
-            applyValue('waveCount', config.background.waveCount);
-            applyValue('grainAmount', config.background.grainAmount);
-            
-            applyValue('popCount', config.background.popCount);
-            applyValue('hexScale', config.background.hexScale);
-            applyValue('peaksCount', config.background.peaksCount);
-            applyValue('topoScale', config.background.topoScale);
-            applyValue('paperCount', config.background.paperCount);
-            applyValue('auroraScale', config.background.auroraScale);
-            
-            applyValue('highlightPosition', config.background.highlightPosition);
-            applyValue('highlightWidth', config.background.highlightWidth);
-            
-            applyValue('bgImageScale', config.background.bgImageScale);
-            applyValue('bgImageX', config.background.bgImageX);
-            applyValue('bgImageY', config.background.bgImageY);
-            applyValue('bgImageBlur', config.background.bgImageBlur);
-            
-            applyValue('edgeGlowColor', config.background.edgeGlowColor);
-            applyValue('edgeGlow', config.background.edgeGlow);
-            applyValue('edgeGlowSize', config.background.edgeGlowSize);
-            
-            applyValue('bgType', type, 'change');
-        }
-
-        if (config.text) {
-            applyValue('fontFamily', config.text.fontFamily, 'change');
-            applyValue('textColor', config.text.textColor);
-            applyValue('fontSize', config.text.fontSize);
-            applyValue('letterSpacing', config.text.letterSpacing);
-            applyValue('textStroke', config.text.textStroke);
-            applyValue('strokeColor', config.text.strokeColor);
-            applyValue('strokeOpacity', config.text.strokeOpacity);
-            applyValue('textShadow', config.text.textShadow);
-            applyValue('shadowColor', config.text.shadowColor);
-            applyValue('shadowOpacity', config.text.shadowOpacity);
-            applyValue('textPosition', config.text.textPosition);
-            
-            if (config.text.fontWeight !== undefined) {
-                 const btn = document.getElementById('fontWeightToggle');
-                 if (btn) {
-                     const current = btn.getAttribute('data-weight');
-                     if (current !== config.text.fontWeight) {
-                         btn.click(); 
-                     }
-                 }
+        // 特殊：加粗按钮（按 data-weight 对比后点击切换）
+        if (config.text && config.text.fontWeight !== undefined) {
+            const btn = document.getElementById('fontWeightToggle');
+            if (btn) {
+                const current = btn.getAttribute('data-weight');
+                if (current !== config.text.fontWeight) {
+                    btn.click();
+                }
             }
-        }
-
-        if (config.effects) {
-            applyValue('glow', config.effects.glow);
-            applyValue('insetDepth', config.effects.insetDepth);
         }
 
         if (window.renderer) window.renderer.render();

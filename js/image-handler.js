@@ -1,3 +1,5 @@
+import { normalizeSvg } from './utils/svg.js';
+
 class ImageHandler {
     constructor() {
         this.currentImage = null;
@@ -51,29 +53,8 @@ class ImageHandler {
             const response = await fetch(iconUrl);
             if (!response.ok) throw new Error('默认图标加载失败');
             const svgText = await response.text();
+            const { dataUrl } = normalizeSvg(svgText);
 
-            let fixedSvg = svgText;
-            let widthPx = 0, heightPx = 0;
-            const vb = svgText.match(/viewBox=["']\s*([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s*["']/i);
-            if (vb) {
-                widthPx = parseFloat(vb[3]) || 0;
-                heightPx = parseFloat(vb[4]) || 0;
-            }
-            if (!(widthPx > 0 && heightPx > 0)) {
-                const w = svgText.match(/width=["']([^"']+)["']/i);
-                const h = svgText.match(/height=["']([^"']+)["']/i);
-                const num = v => { const m = String(v || '').match(/([\d.]+)/); return m ? parseFloat(m[1]) : 0; };
-                widthPx = num(w && w[1]) || 512;
-                heightPx = num(h && h[1]) || 512;
-            }
-
-            fixedSvg = fixedSvg.replace(/\swidth=["'][^"']*["']/i, '')
-                               .replace(/\sheight=["'][^"']*["']/i, '');
-            fixedSvg = fixedSvg.replace(/<svg\b([^>]*)>/i, (m, attr) => {
-                return `<svg${attr} width="${Math.round(widthPx)}" height="${Math.round(heightPx)}">`;
-            });
-
-            const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fixedSvg);
             this.currentImage = dataUrl;
             this.displayIcon(dataUrl, true);
         } catch (e) {
@@ -109,31 +90,8 @@ class ImageHandler {
         }
 
         try {
-            let fixedSvg = raw;
-            let widthPx = 0, heightPx = 0;
-            const vb = raw.match(/viewBox=["']\s*([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s*["']/i);
-            if (vb) {
-                widthPx = parseFloat(vb[3]) || 0;
-                heightPx = parseFloat(vb[4]) || 0;
-            }
-            if (!(widthPx > 0 && heightPx > 0)) {
-                const w = raw.match(/width=["']([^"']+)["']/i);
-                const h = raw.match(/height=["']([^"']+)["']/i);
-                const num = v => {
-                    const m = String(v || '').match(/([\d.]+)/);
-                    return m ? parseFloat(m[1]) : 0;
-                };
-                widthPx = num(w && w[1]) || 512;
-                heightPx = num(h && h[1]) || 512;
-            }
+            const { dataUrl } = normalizeSvg(raw);
 
-            fixedSvg = fixedSvg.replace(/\swidth=["'][^"']*["']/i, '')
-                               .replace(/\sheight=["'][^"']*["']/i, '');
-            fixedSvg = fixedSvg.replace(/<svg\b([^>]*)>/i, (m, attr) => {
-                return `<svg${attr} width="${Math.round(widthPx)}" height="${Math.round(heightPx)}">`;
-            });
-
-            const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fixedSvg);
             this.currentImage = dataUrl;
             this.displayIcon(dataUrl);
             this.closeSvgModal();
@@ -162,36 +120,11 @@ class ImageHandler {
             }
 
             const svgText = await response.text();
-
-            let fixedSvg = svgText;
-            let widthPx = 0, heightPx = 0;
-            const vb = svgText.match(/viewBox=["']\s*([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s*["']/i);
-            if (vb) {
-                widthPx = parseFloat(vb[3]) || 0;
-                heightPx = parseFloat(vb[4]) || 0;
-            }
-            if (!(widthPx > 0 && heightPx > 0)) {
-                const w = svgText.match(/width=["']([^"']+)["']/i);
-                const h = svgText.match(/height=["']([^"']+)["']/i);
-                const num = v => {
-                    const m = String(v || '').match(/([\d.]+)/);
-                    return m ? parseFloat(m[1]) : 0;
-                };
-                widthPx = num(w && w[1]) || 512;
-                heightPx = num(h && h[1]) || 512;
-            }
-
-            fixedSvg = fixedSvg.replace(/\swidth=["'][^"']*["']/i, '')
-                               .replace(/\sheight=["'][^"']*["']/i, '');
-            fixedSvg = fixedSvg.replace(/<svg\b([^>]*)>/i, (m, attr) => {
-                return `<svg${attr} width="${Math.round(widthPx)}" height="${Math.round(heightPx)}">`;
-            });
-
-            const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fixedSvg);
+            const { dataUrl } = normalizeSvg(svgText);
 
             this.currentImage = dataUrl;
             this.displayIcon(dataUrl);
-            
+
         } catch (error) {
             console.error('加载图标失败:', error);
         }

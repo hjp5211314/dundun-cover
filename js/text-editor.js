@@ -1,3 +1,5 @@
+import { adjustColorOpacity } from './utils/color.js';
+
 class TextEditor {
     constructor() {
         this.fontLoadCache = new Set();
@@ -214,10 +216,10 @@ class TextEditor {
         textCenterElement.style.letterSpacing = `${letterSpacing}px`;
         textCenterElement.style.color = textColor;
 
-        const finalStrokeColor = this.adjustColorOpacity(strokeColor, strokeOpacity / 100);
+        const finalStrokeColor = adjustColorOpacity(strokeColor, strokeOpacity / 100);
         textCenterElement.style.webkitTextStroke = `${textStroke}px ${finalStrokeColor}`;
 
-        const finalShadowColor = this.adjustColorOpacity(shadowColor, shadowOpacity / 100);
+        const finalShadowColor = adjustColorOpacity(shadowColor, shadowOpacity / 100);
         textCenterElement.style.textShadow = `0 ${textShadow}px ${textShadow * 2}px ${finalShadowColor}`;
 
         const pos = parseInt(textPosition) || 50;
@@ -245,22 +247,6 @@ class TextEditor {
         });
     }
 
-    adjustColorOpacity(color, opacity) {
-        const hex = color.replace('#', '');
-        const r = parseInt(hex.substring(0, 2), 16);
-        const g = parseInt(hex.substring(2, 4), 16);
-        const b = parseInt(hex.substring(4, 6), 16);
-        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
-    }
-
-    hexToRgb(hex) {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16)
-        } : { r: 0, g: 0, b: 0 };
-    }
 
     autoFitFontSize(element, baseFontSize) {
         if (!element || !baseFontSize) return;
@@ -334,38 +320,6 @@ class TextEditor {
         };
     }
 
-    setConfig(config) {
-        if (config.textLeft !== undefined) document.getElementById('textLeft').value = config.textLeft;
-        if (config.textRight !== undefined) document.getElementById('textRight').value = config.textRight;
-        if (config.fontSize) document.getElementById('fontSize').value = config.fontSize;
-        if (config.textColor) document.getElementById('textColor').value = config.textColor;
-        if (config.textStroke) document.getElementById('textStroke').value = config.textStroke;
-        if (config.textShadow) document.getElementById('textShadow').value = config.textShadow;
-        if (config.textPosition) document.getElementById('textPosition').value = config.textPosition;
-        if (config.fontFamily) document.getElementById('fontFamily').value = config.fontFamily;
-        if (config.fontWeight) {
-            const fontWeightBtn = document.getElementById('fontWeightToggle');
-            if (fontWeightBtn) {
-                fontWeightBtn.setAttribute('data-weight', config.fontWeight);
-                if (config.fontWeight === '900') {
-                    fontWeightBtn.classList.add('active');
-                } else {
-                    fontWeightBtn.classList.remove('active');
-                }
-            }
-        }
-        
-        ['fontSize', 'textStroke', 'textShadow', 'textPosition'].forEach(key => {
-            if (config[key]) {
-                const valueElement = document.getElementById(`${key}Value`);
-                if (valueElement) {
-                    valueElement.textContent = config[key];
-                }
-            }
-        });
-        
-        this.updateText();
-    }
 }
 
 window.textEditor = new TextEditor();

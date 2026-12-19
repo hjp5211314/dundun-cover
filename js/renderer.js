@@ -1,5 +1,8 @@
 
 
+import { hexToRgb, hexToRgba, interpolateColor, adjustColorBrightness } from './utils/color.js';
+import { makeRng } from './utils/random.js';
+
 class CanvasRenderer {
   constructor() {
     this.canvas = document.getElementById('renderCanvas');
@@ -123,34 +126,34 @@ class CanvasRenderer {
       ctx.save();
       ctx.globalCompositeOperation = 'overlay';
       
-      const bright1 = this.adjustColorBrightness(c1, 30);
-      const dark1 = this.adjustColorBrightness(c1, -20);
-      const bright2 = this.adjustColorBrightness(c2, 30);
-      const dark2 = this.adjustColorBrightness(c2, -20);
+      const bright1 = adjustColorBrightness(c1, 30);
+      const dark1 = adjustColorBrightness(c1, -20);
+      const bright2 = adjustColorBrightness(c2, 30);
+      const dark2 = adjustColorBrightness(c2, -20);
       
       const r = Math.max(width, height) * 0.8;
       
       const g1 = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-      g1.addColorStop(0, this.hexToRgba(bright1, 0.6));
-      g1.addColorStop(1, this.hexToRgba(c1, 0));
+      g1.addColorStop(0, hexToRgba(bright1, 0.6));
+      g1.addColorStop(1, hexToRgba(c1, 0));
       ctx.fillStyle = g1;
       ctx.fillRect(0, 0, width, height);
       
       const g2 = ctx.createRadialGradient(width, height, 0, width, height, r);
-      g2.addColorStop(0, this.hexToRgba(bright2, 0.6));
-      g2.addColorStop(1, this.hexToRgba(c2, 0));
+      g2.addColorStop(0, hexToRgba(bright2, 0.6));
+      g2.addColorStop(1, hexToRgba(c2, 0));
       ctx.fillStyle = g2;
       ctx.fillRect(0, 0, width, height);
       
       const g3 = ctx.createRadialGradient(width, 0, 0, width, 0, r);
-      g3.addColorStop(0, this.hexToRgba(dark2, 0.4));
-      g3.addColorStop(1, this.hexToRgba(c2, 0));
+      g3.addColorStop(0, hexToRgba(dark2, 0.4));
+      g3.addColorStop(1, hexToRgba(c2, 0));
       ctx.fillStyle = g3;
       ctx.fillRect(0, 0, width, height);
       
       const g4 = ctx.createRadialGradient(0, height, 0, 0, height, r);
-      g4.addColorStop(0, this.hexToRgba(dark1, 0.4));
-      g4.addColorStop(1, this.hexToRgba(c1, 0));
+      g4.addColorStop(0, hexToRgba(dark1, 0.4));
+      g4.addColorStop(1, hexToRgba(c1, 0));
       ctx.fillStyle = g4;
       ctx.fillRect(0, 0, width, height);
       
@@ -253,13 +256,7 @@ class CanvasRenderer {
     ctx.globalCompositeOperation = 'overlay'; 
     
     const seed = parseInt(c1.slice(1), 16) || 0;
-    const random = (() => {
-        let s = seed;
-        return () => {
-            s = (s * 9301 + 49297) % 233280;
-            return s / 233280;
-        };
-    })();
+    const random = makeRng(seed);
     
     const cx = width / 2;
     const cy = height / 2;
@@ -280,8 +277,8 @@ class CanvasRenderer {
         const g = ctx.createRadialGradient(x, y, 0, x, y, r);
         const color = i % 2 === 0 ? c2 : c1;
         
-        g.addColorStop(0, this.hexToRgba(color, 0.8));
-        g.addColorStop(1, this.hexToRgba(color, 0));
+        g.addColorStop(0, hexToRgba(color, 0.8));
+        g.addColorStop(1, hexToRgba(color, 0));
         
         ctx.fillStyle = g;
         ctx.beginPath();
@@ -322,13 +319,7 @@ class CanvasRenderer {
     const maxDist = Math.sqrt(cx * cx + cy * cy);
     
     const seed = (bg.angle || 0);
-    const random = (() => {
-        let s = seed;
-        return () => {
-            s = (s * 9301 + 49297) % 233280;
-            return s / 233280;
-        };
-    })();
+    const random = makeRng(seed);
     
     for (let x = gap/2; x < width; x += gap) {
         for (let y = gap/2; y < height; y += gap) {
@@ -379,7 +370,7 @@ class CanvasRenderer {
         ctx.lineTo(width, height);
         ctx.closePath();
         
-        ctx.fillStyle = this.hexToRgba(c2, 0.1 + (i / count) * 0.3);
+        ctx.fillStyle = hexToRgba(c2, 0.1 + (i / count) * 0.3);
         ctx.fill();
     }
   }
@@ -421,13 +412,7 @@ class CanvasRenderer {
     const count = bg.popCount || 15;
     
     const seed = (bg.angle || 0) + count;
-    const random = (() => {
-        let s = seed;
-        return () => {
-            s = (s * 9301 + 49297) % 233280;
-            return s / 233280;
-        };
-    })();
+    const random = makeRng(seed);
 
     for (let i = 0; i < count; i++) {
         const type = Math.floor(random() * 6);
@@ -442,8 +427,8 @@ class CanvasRenderer {
         ctx.rotate(rotation);
         
         const isWhite = random() > 0.6;
-        ctx.fillStyle = this.hexToRgba(isWhite ? '#ffffff' : c2, opacity);
-        ctx.strokeStyle = this.hexToRgba(isWhite ? '#ffffff' : c2, opacity);
+        ctx.fillStyle = hexToRgba(isWhite ? '#ffffff' : c2, opacity);
+        ctx.strokeStyle = hexToRgba(isWhite ? '#ffffff' : c2, opacity);
         ctx.lineWidth = size * 0.1;
         
         ctx.beginPath();
@@ -492,13 +477,7 @@ class CanvasRenderer {
     const rows = Math.ceil(height / (h * 0.75)) + 1;
     
     const seed = (bg.angle || 0);
-    const random = (() => {
-        let s = seed;
-        return () => {
-            s = (s * 9301 + 49297) % 233280;
-            return s / 233280;
-        };
-    })();
+    const random = makeRng(seed);
     
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
     ctx.lineWidth = 1;
@@ -522,7 +501,7 @@ class CanvasRenderer {
             ctx.stroke();
             
             if (random() > 0.6) {
-                ctx.fillStyle = this.hexToRgba('#ffffff', random() * 0.15);
+                ctx.fillStyle = hexToRgba('#ffffff', random() * 0.15);
                 ctx.fill();
             }
         }
@@ -537,7 +516,7 @@ class CanvasRenderer {
   drawLayeredPeaks(ctx, width, height, bg, c1, c2) {
     const g = ctx.createLinearGradient(0, 0, 0, height);
     g.addColorStop(0, c1);
-    g.addColorStop(1, this.hexToRgba(c1, 0.5));
+    g.addColorStop(1, hexToRgba(c1, 0.5));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, width, height);
 
@@ -546,7 +525,7 @@ class CanvasRenderer {
 
     for (let i = 0; i < count; i++) {
         const yBase = height * (0.3 + (i / count) * 0.7);
-        const color = i === count - 1 ? c2 : this.interpolateColor(c1, c2, (i + 1) / count);
+        const color = i === count - 1 ? c2 : interpolateColor(c1, c2, (i + 1) / count);
         
         ctx.beginPath();
         ctx.moveTo(0, height);
@@ -636,7 +615,7 @@ class CanvasRenderer {
         ctx.shadowBlur = 15;
         ctx.shadowOffsetY = 5;
         
-        const color = this.interpolateColor(c1, c2, i / count);
+        const color = interpolateColor(c1, c2, i / count);
         ctx.fillStyle = color;
         
         ctx.beginPath();
@@ -716,7 +695,7 @@ class CanvasRenderer {
         ctx.closePath();
         
         const color = i % 2 === 0 ? c1 : c2;
-        ctx.fillStyle = this.hexToRgba(color, 0.4);
+        ctx.fillStyle = hexToRgba(color, 0.4);
         ctx.fill();
     }
     
@@ -724,54 +703,6 @@ class CanvasRenderer {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  interpolateColor(c1, c2, factor) {
-    const r1 = parseInt(c1.substring(1, 3), 16);
-    const g1 = parseInt(c1.substring(3, 5), 16);
-    const b1 = parseInt(c1.substring(5, 7), 16);
-    
-    const r2 = parseInt(c2.substring(1, 3), 16);
-    const g2 = parseInt(c2.substring(3, 5), 16);
-    const b2 = parseInt(c2.substring(5, 7), 16);
-    
-    const r = Math.round(r1 + (r2 - r1) * factor);
-    const g = Math.round(g1 + (g2 - g1) * factor);
-    const b = Math.round(b1 + (b2 - b1) * factor);
-    
-    return `rgb(${r}, ${g}, ${b})`;
-  }
-
-  adjustColorBrightness(hex, amount) {
-    let color = hex.replace('#', '');
-    if (color.length === 3) color = color[0]+color[0]+color[1]+color[1]+color[2]+color[2];
-    
-    let r = parseInt(color.substring(0, 2), 16);
-    let g = parseInt(color.substring(2, 4), 16);
-    let b = parseInt(color.substring(4, 6), 16);
-    
-    r = Math.min(255, Math.max(0, r + amount));
-    g = Math.min(255, Math.max(0, g + amount));
-    b = Math.min(255, Math.max(0, b + amount));
-    
-    const rr = (r.toString(16).length === 1) ? '0' + r.toString(16) : r.toString(16);
-    const gg = (g.toString(16).length === 1) ? '0' + g.toString(16) : g.toString(16);
-    const bb = (b.toString(16).length === 1) ? '0' + b.toString(16) : b.toString(16);
-    
-    return '#' + rr + gg + bb;
-  }
-
-  hexToRgba(hex, alpha) {
-    let r = 0, g = 0, b = 0;
-    if (hex.length === 4) {
-      r = parseInt(hex[1] + hex[1], 16);
-      g = parseInt(hex[2] + hex[2], 16);
-      b = parseInt(hex[3] + hex[3], 16);
-    } else if (hex.length === 7) {
-      r = parseInt(hex.slice(1, 3), 16);
-      g = parseInt(hex.slice(3, 5), 16);
-      b = parseInt(hex.slice(5, 7), 16);
-    }
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
 
   drawBackgroundImage(ctx, width, height, bg, c1, c2) {
     const bgImageEl = document.getElementById('bgImage');
@@ -1144,17 +1075,8 @@ class CanvasRenderer {
     return { dw: Math.round(sw * s), dh: Math.round(sh * s) };
   }
 
-  hexToRgb(hex) {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result ? {
-      r: parseInt(result[1], 16),
-      g: parseInt(result[2], 16),
-      b: parseInt(result[3], 16)
-    } : { r: 0, g: 0, b: 0 };
-  }
-
   withOpacity(hex, alpha) {
-    const rgb = this.hexToRgb(hex);
+    const rgb = hexToRgb(hex);
     return `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})`;
   }
 }

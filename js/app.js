@@ -469,51 +469,10 @@ class CoverGenerator {
   }
 
     bindSliderUpdates() {
-    const sliders = [
-      { id: 'iconSize', valueId: 'iconSizeValue' },
-      { id: 'imageScale', valueId: 'imageScaleValue' },
-      { id: 'iconPositionX', valueId: 'iconPositionXValue' },
-      { id: 'iconPositionY', valueId: 'iconPositionYValue' },
-      { id: 'iconRadius', valueId: 'iconRadiusValue' },
-      { id: 'glassOpacity', valueId: 'glassOpacityValue' },
-      { id: 'glow', valueId: 'glowValue' },
-      { id: 'insetDepth', valueId: 'insetDepthValue' },
-      { id: 'cardRotation', valueId: 'cardRotationValue' },
-      { id: 'iconRotation', valueId: 'iconRotationValue' },
-      { id: 'gradientAngle', valueId: 'gradientAngleValue' },
-      { id: 'highlightPosition', valueId: 'highlightPositionValue' },
-      { id: 'highlightWidth', valueId: 'highlightWidthValue' },
-      { id: 'edgeGlow', valueId: 'edgeGlowValue' },
-      { id: 'edgeGlowSize', valueId: 'edgeGlowSizeValue' },
-      { id: 'bgImageScale', valueId: 'bgImageScaleValue' },
-      { id: 'bgImageX', valueId: 'bgImageXValue' },
-      { id: 'bgImageY', valueId: 'bgImageYValue' },
-      { id: 'bgImageBlur', valueId: 'bgImageBlurValue' },
-      { id: 'fontSize', valueId: 'fontSizeValue' },
-      { id: 'letterSpacing', valueId: 'letterSpacingValue' },
-      { id: 'textStroke', valueId: 'textStrokeValue' },
-      { id: 'strokeOpacity', valueId: 'strokeOpacityValue' },
-      { id: 'textShadow', valueId: 'textShadowValue' },
-      { id: 'shadowOpacity', valueId: 'shadowOpacityValue' },
-      { id: 'textPosition', valueId: 'textPositionValue' },
-      
-      { id: 'meshScale', valueId: 'meshScaleValue' },
-      { id: 'dotScale', valueId: 'dotScaleValue' },
-      { id: 'waveCount', valueId: 'waveCountValue' },
-      { id: 'grainAmount', valueId: 'grainAmountValue' },
-      { id: 'popCount', valueId: 'popCountValue' },
-      { id: 'hexScale', valueId: 'hexScaleValue' },
-      { id: 'peaksCount', valueId: 'peaksCountValue' },
-      { id: 'topoScale', valueId: 'topoScaleValue' },
-      { id: 'paperCount', valueId: 'paperCountValue' },
-      { id: 'auroraScale', valueId: 'auroraScaleValue' }
-    ];
-
-
-    sliders.forEach(({ id, valueId }) => {
-      const el = document.getElementById(id);
-      const val = document.getElementById(valueId);
-      if (!el) return;
+    // 自动扫描所有滑块控件；值显示元素遵循约定：滑块id + 'Value'
+    // （此前为 36 项手工枚举列表，新增滑块无需再改这里）
+    document.querySelectorAll('input[type="range"]').forEach(el => {
+      const val = document.getElementById(el.id + 'Value');
       const update = () => {
         if (val) val.textContent = el.value;
         if (window.iconEffects) window.iconEffects.updateEffects();
@@ -523,7 +482,7 @@ class CoverGenerator {
         const percent = (el.value - min) / (max - min) * 100;
         el.style.background = `linear-gradient(to right, var(--accent-color) ${percent}%, rgba(0,0,0,0.1) ${percent}%)`;
 
-        this.updateSliderButtons(id);
+        this.updateSliderButtons(el.id);
       };
       el.addEventListener('input', update);
       el.addEventListener('change', update);

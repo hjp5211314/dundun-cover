@@ -178,24 +178,6 @@ class IconEffects {
         };
     }
 
-    setConfig(config) {
-        if (config.size) document.getElementById('iconSize').value = config.size;
-        if (config.radius) document.getElementById('iconRadius').value = config.radius;
-        if (config.shadowDepth) document.getElementById('shadowDepth').value = config.shadowDepth;
-        if (config.shadowBlur) document.getElementById('shadowBlur').value = config.shadowBlur;
-        if (config.highlight) document.getElementById('highlight').value = config.highlight;
-        if (config.glassOpacity) document.getElementById('glassOpacity').value = config.glassOpacity;
-        if (config.glow) document.getElementById('glow').value = config.glow;
-        
-        Object.keys(config).forEach(key => {
-            const valueElement = document.getElementById(`${key}Value`);
-            if (valueElement) {
-                valueElement.textContent = config[key];
-            }
-        });
-        
-        this.updateEffects();
-    }
 }
 
 window.iconEffects = new IconEffects();

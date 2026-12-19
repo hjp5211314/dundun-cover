@@ -234,14 +234,6 @@ class BackgroundManager {
         };
     }
 
-    setConfig(config) {
-        if (config.type) document.getElementById('bgType').value = config.type;
-        if (config.color1) document.getElementById('bgColor1').value = config.color1;
-        if (config.color2) document.getElementById('bgColor2').value = config.color2;
-        if (config.angle) document.getElementById('gradientAngle').value = config.angle;
-        
-        this.updateBackground();
-    }
 }
 
 
