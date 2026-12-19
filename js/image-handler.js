@@ -45,7 +45,8 @@ class ImageHandler {
 
     async loadDefaultIcon(silent = true) {
         const iconName = 'mingcute:certificate-line';
-        const iconUrl = `https://api.iconify.design/${iconName}.svg`;
+        // Iconify API 已改版：仅支持斜杠格式（prefix/name.svg），冒号格式返回 404
+        const iconUrl = `https://api.iconify.design/${iconName.replace(':', '/')}.svg`;
         try {
             const response = await fetch(iconUrl);
             if (!response.ok) throw new Error('默认图标加载失败');
@@ -150,7 +151,8 @@ class ImageHandler {
             return;
         }
 
-        const iconUrl = `https://api.iconify.design/${iconCode}.svg`;
+        // 兼容用户输入的两种写法：mdi:home 或 mdi/home
+        const iconUrl = `https://api.iconify.design/${iconCode.replace(':', '/')}.svg`;
 
         try {
             const response = await fetch(iconUrl);
